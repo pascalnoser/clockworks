@@ -4,7 +4,13 @@
 \alias{clockworks}
 \title{Streamlined Rhythmicity Analysis of Time Series Data}
 \usage{
-clockworks(cd, method, method_args = list(), batch_correction = TRUE)
+clockworks(
+  cd,
+  method,
+  method_args = list(),
+  batch_correction = TRUE,
+  detrend = FALSE
+)
 }
 \arguments{
 \item{cd}{A \code{CircadianData} object with added experiment info.}
@@ -25,6 +31,16 @@ subjects themselves. Ignored by methods that model subjects (LimoRhyde,
 RepeatedCircadian, MetaCycle/meta3d). For dryR with count data, the
 correction is skipped with a warning because it can produce negative
 counts.}
+
+\item{detrend}{Logical. If \code{TRUE}, linear trends are removed before the
+analysis (default \code{FALSE}). LimoRhyde adds a linear time term to its model
+instead (\code{group:time} with groups). For all other methods, a line
+\code{y ~ time} is fitted to every feature (separately per group, on all
+samples) and subtracted, keeping the feature mean; the methods are then run
+on these data, so the degree of freedom of the line is not accounted for.
+The data in the returned object are not changed. Only implemented for
+normalised data (\code{data_type = "norm"}). With repeated measures, the trend
+is removed before the subject batch effects.}
 }
 \value{
 A \code{CircadianData} object including the results of a rhythmicity

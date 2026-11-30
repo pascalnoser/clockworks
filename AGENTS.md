@@ -64,7 +64,7 @@ The constructor:
 | Function | Description |
 |----------|-------------|
 | `CircadianData(...)` | Constructor — creates and validates a `CircadianData` object |
-| `clockworks(cd, method, method_args = list(), batch_correction = TRUE)` | Run a rhythmicity-detection method; returns updated `cd` |
+| `clockworks(cd, method, method_args = list(), batch_correction = TRUE, detrend = FALSE)` | Run a rhythmicity-detection method; returns updated `cd` |
 | `get_results(cd, method = NULL)` | Extract results list (or a specific method's data frame) |
 | `get_dataset(cd)` | Return `@dataset` matrix |
 | `get_metadata(cd)` | Return `@metadata` data frame |
@@ -144,6 +144,7 @@ Every `format_*` function produces a data frame with at least these columns:
 | `count_valid()` | `count_valid.R` | Count non-NA values and unique timepoints per feature |
 | `convert_to_cpm()` | `convert_to_cpm.R` | edgeR-based CPM/log-CPM normalisation |
 | `remove_batch_effects()` | `remove_batch_effects.R` | limma `removeBatchEffect()` for repeated measures (design: one mean per time point and group; per group if subjects are nested in groups) |
+| `detrend_dataset()`, `detrend_linear()` | `detrend.R` | `clockworks(detrend = TRUE)`: subtract a fitted line `y ~ time` per feature (and group), keeping the mean; norm data only. LimoRhyde instead adds `time` (`group:time` with groups) to its model in `prepare_limorhyde()`. The object returned by `clockworks()` keeps the original data. |
 | `estimate_wave_params()` | `CircadianData.R` | Harmonic regression (cosine fit) across all features |
 | `compute_relative_amplitude()` | `compute_relative_amplitude.R` | Back-transform amplitude when data is log-transformed |
 
@@ -232,6 +233,11 @@ Benchmark results for these come from ClockWorksBenchmark (`paper_Norm_rep`); se
   dryR) are slightly anti-conservative. Decide from the benchmark. For dryR with count data, the
   removal is always skipped (with a warning) because it can create negative counts, so dryR treats
   repeated samples as independent and is probably anti-conservative there too.
+- **Detrending (added 30.11.2026, first version).** Only linear and only for norm data. Pre-detrending (all methods
+  except LimoRhyde) doesn't subtract the degree of freedom of the line and removes the part of a rhythm that overlaps
+  it (large over about one cycle). Possible extensions: count data, a time term in the dryR/diffCircadian models,
+  RepeatedCircadian with a fixed time effect, and other trend shapes. Benchmark: ClockWorksBenchmark
+  `paper_Norm_8x8_trend_detrend*`.
 - **RepeatedCircadian `method = "LR"` vs `"F"`.** The default ML likelihood-ratio test is anti-conservative
   with few subjects/time points; `"F"` (Kenward-Roger) is calibrated and about 2x slower. If the
   benchmark confirms this, make `"F"` the default in `prepare_repeatedcircadian()`.

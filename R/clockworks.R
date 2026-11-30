@@ -20,6 +20,15 @@
 #'   RepeatedCircadian, MetaCycle/meta3d). For dryR with count data, the
 #'   correction is skipped with a warning because it can produce negative
 #'   counts.
+#' @param detrend Logical. If `TRUE`, linear trends are removed before the
+#'   analysis (default `FALSE`). LimoRhyde adds a linear time term to its model
+#'   instead (`group:time` with groups). For all other methods, a line
+#'   `y ~ time` is fitted to every feature (separately per group, on all
+#'   samples) and subtracted, keeping the feature mean. The methods are then run
+#'   on these data, meaning the degree of freedom of the line is not accounted for,
+#'   making methods less conservative. The data in the returned object are not
+#'   changed. Only implemented for normalised data (`data_type = "norm"`). With
+#'   repeated measures, the trend is removed before the subject batch effects.
 #'
 #' @details Additional details coming soon...
 #'
@@ -32,8 +41,13 @@ clockworks <- function(
   cd,
   method,
   method_args = list(),
-  batch_correction = TRUE
+  batch_correction = TRUE,
+  detrend = FALSE
 ) {
+  if (!is.logical(detrend) || length(detrend) != 1 || is.na(detrend)) {
+    stop("`detrend` must be TRUE or FALSE.", call. = FALSE)
+  }
+
   #  === Define analysis function ===
   method <- match.arg(
     method,
@@ -66,7 +80,9 @@ clockworks <- function(
   # === Ensure a period is defined for methods that need one ===
   if (is_no_period(cd$period) && method != "GeneCycle") {
     stop(
-      "The method '", method, "' requires a period, but no period is defined ",
+      "The method '",
+      method,
+      "' requires a period, but no period is defined ",
       "(`period = NA`). Please set a single period or a range of periods ",
       "(e.g. with `add_experiment_info()`), or use a method that does not need ",
       "a period (GeneCycle).",
@@ -90,14 +106,36 @@ clockworks <- function(
   )
   cd <- order_samples(cd, sort_cols)
 
+  # === Detrend ===
+  # Methods that can model the trend (LimoRhyde) get `detrend` and keep the
+  # original data. For all others, the data are detrended first. `cd_run` is
+  # only used for the analysis, so the returned object keeps the original data.
+  model_trend <- "detrend" %in% names(formals(analyze_fn))
+  cd_run <- cd
+  if (isTRUE(detrend)) {
+    if (cd$data_type != "norm") {
+      stop(
+        "`detrend = TRUE` is only implemented for normalised data ",
+        "(`data_type = \"norm\"`).",
+        call. = FALSE
+      )
+    }
+    if (!model_trend) {
+      cd_run <- detrend_dataset(cd)
+    }
+  }
+
   # === Run analysis ===
   # Run rhythmicity detection with chosen method
   # Only methods that cannot model subjects themselves remove batch effects
+  analyze_args <- list(cd_run, method_args)
   if ("batch_correction" %in% names(formals(analyze_fn))) {
-    rhythmicity_results <- analyze_fn(cd, method_args, batch_correction = batch_correction)
-  } else {
-    rhythmicity_results <- analyze_fn(cd, method_args)
+    analyze_args$batch_correction <- batch_correction
   }
+  if (model_trend) {
+    analyze_args$detrend <- detrend
+  }
+  rhythmicity_results <- do.call(analyze_fn, analyze_args)
 
   # Add to CD object
   cd@results[[method]] <- rhythmicity_results

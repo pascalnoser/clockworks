@@ -4,13 +4,16 @@
 \alias{analyze_limorhyde}
 \title{Detect rhythmicity with LimoRhyde}
 \usage{
-analyze_limorhyde(cd, method_args = list())
+analyze_limorhyde(cd, method_args = list(), detrend = FALSE)
 }
 \arguments{
 \item{cd}{A \code{CircadianData} object.}
 
 \item{method_args}{Additional parameters passed to \code{limma::lmfit()} or
 \code{edgeR::voomLmFit()}. If included, \code{robust} is passed to \code{limma::eBayes()}.}
+
+\item{detrend}{Logical. If \code{TRUE}, a linear time term is added to the model
+(see \code{prepare_limorhyde()}).}
 }
 \value{
 A list with the original and formatted results of the LimoRhyde analysis.

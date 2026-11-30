@@ -4,10 +4,15 @@
 \alias{prepare_limorhyde}
 \title{LimoRhyde prep}
 \usage{
-prepare_limorhyde(cd)
+prepare_limorhyde(cd, detrend = FALSE)
 }
 \arguments{
 \item{cd}{A \code{CircadianData} object}
+
+\item{detrend}{Logical. If \code{TRUE}, a linear time term is added to the model
+(\code{time}, or \code{group:time} with groups, so each group has its own trend). It
+is not part of the test, which only uses the \code{time_sin} and \code{time_cos}
+coefficients.}
 }
 \value{
 A list with inputs for \code{execute_limorhyde()}

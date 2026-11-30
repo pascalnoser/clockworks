@@ -4,12 +4,16 @@
 #' detection with LimoRhyde.
 #'
 #' @param cd A `CircadianData` object
+#' @param detrend Logical. If `TRUE`, a linear time term is added to the model
+#'   (`time`, or `group:time` with groups, so each group has its own trend). It
+#'   is not part of the test, which only uses the `time_sin` and `time_cos`
+#'   coefficients.
 #'
 #' @importFrom limma duplicateCorrelation
 #' @importFrom edgeR DGEList normLibSizes
 #'
 #' @returns A list with inputs for `execute_limorhyde()`
-prepare_limorhyde <- function(cd) {
+prepare_limorhyde <- function(cd, detrend = FALSE) {
   # Create local copy of cd to prevent accidental changes to main object
   cd_local <- cd
 
@@ -33,6 +37,16 @@ prepare_limorhyde <- function(cd) {
     # if (cd_local$repeated_measures == TRUE) {
     #   str_model <- paste(str_model, "+ subject_ID")
     # }
+  }
+
+  # Add a linear trend. The column names ("time", "groupA.time") don't contain
+  # "time_", so they are not tested in `execute_limorhyde()`.
+  if (isTRUE(detrend)) {
+    if (!(is.na(cd_local$n_groups) | cd_local$n_groups == 1)) {
+      str_model <- paste(str_model, "+ group:time")
+    } else {
+      str_model <- paste(str_model, "+ time")
+    }
   }
   design <- model.matrix(as.formula(str_model), data = get_metadata(cd_local))
 
