@@ -842,14 +842,18 @@ get_wave_params <- function(cd, version = "auto") {
 #'   \describe{
 #'     \item{`"formatted"`}{Return standardised result data frames (default).}
 #'     \item{`"original"`}{Return the original method outputs.}
-#'     \item{`"both"`}{Return both for each method.}
+#'     \item{`"both"`}{Return both (and the settings) for each method.}
+#'     \item{`"settings"`}{Return the settings of the analysis (see
+#'       [clockworks()]).}
 #'   }
 #'
 #' @return If a specific method is selected, returns either:
 #' \itemize{
 #'   \item a data frame (`type = "formatted"`),
 #'   \item a method-specific object (`type = "original"`), or
-#'   \item a list containing both (`type = "both"`).
+#'   \item a list containing both (`type = "both"`), or
+#'   \item a list with the settings (`type = "settings"`; `NULL` for results
+#'     from clockworks versions before 0.2.72).
 #' }
 #'
 #' If `method = "all"`, returns a named list containing the requested type of
@@ -865,13 +869,16 @@ get_wave_params <- function(cd, version = "auto") {
 #'
 #' # Get original results for all methods
 #' get_results(cd, type = "original")
+#'
+#' # Check whether the data were detrended for RAIN
+#' get_results(cd, method = "RAIN", type = "settings")$detrend
 #' }
 #'
 #' @export
 get_results <- function(
   cd,
   method = "all",
-  type = c("formatted", "original", "both")
+  type = c("formatted", "original", "both", "settings")
 ) {
   # Match type argument
   type <- match.arg(type)
@@ -901,7 +908,8 @@ get_results <- function(
       type,
       formatted = res$res_formatted,
       original = res$res_original,
-      both = res
+      both = res,
+      settings = res$settings
     )
   }
 

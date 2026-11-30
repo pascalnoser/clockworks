@@ -33,7 +33,14 @@
 #' @details Additional details coming soon...
 #'
 #' @returns A `CircadianData` object including the results of a rhythmicity
-#'   analysis using the chosen `method`.
+#'   analysis using the chosen `method`. Besides the original and formatted
+#'   results, the results of each method contain the `settings` of the analysis
+#'   (see `get_results(type = "settings")`): `method_args`, `batch_correction`
+#'   (as passed, so it only had an effect with repeated measures; `NA` for
+#'   methods that model subjects themselves), `detrend` and
+#'   `detrend_type` (`"model"` if the trend was part of the model, as in
+#'   LimoRhyde, `"data"` if the data were detrended before the analysis, `NA`
+#'   without detrending).
 #'
 #' @export
 #'
@@ -136,6 +143,18 @@ clockworks <- function(
     analyze_args$detrend <- detrend
   }
   rhythmicity_results <- do.call(analyze_fn, analyze_args)
+
+  # Store the settings of the analysis with the results
+  rhythmicity_results$settings <- list(
+    method_args = method_args,
+    batch_correction = if (is.null(analyze_args$batch_correction)) {
+      NA
+    } else {
+      batch_correction
+    },
+    detrend = detrend,
+    detrend_type = if (!detrend) NA_character_ else if (model_trend) "model" else "data"
+  )
 
   # Add to CD object
   cd@results[[method]] <- rhythmicity_results

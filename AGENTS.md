@@ -31,7 +31,7 @@ Defined in `R/CircadianData.R` (~3,800 lines). All analyses operate on a `Circad
 | `@metadata` | data.frame | Samples × attributes; **must** include a `time` column |
 | `@experiment_info` | list | Auto-computed: `period`, `data_type`, `log_transformed`, `n_groups`, `repeated_measures`, `n_replicates`, `delta_t`, `n_cycles`, `missing_data_fraction` |
 | `@wave_params` | list | Data frames `"original"` and/or `"batch_corrected"` with harmonic-regression cosine-wave fits for every feature |
-| `@results` | list | Named by method; populated incrementally by `clockworks()` calls |
+| `@results` | list | Named by method; populated incrementally by `clockworks()` calls. Each entry: `res_original`, `res_formatted` and (since 0.2.72) `settings` (`method_args`, `batch_correction`, `detrend`, `detrend_type`) |
 
 ### Constructor
 
@@ -65,7 +65,7 @@ The constructor:
 |----------|-------------|
 | `CircadianData(...)` | Constructor — creates and validates a `CircadianData` object |
 | `clockworks(cd, method, method_args = list(), batch_correction = TRUE, detrend = FALSE)` | Run a rhythmicity-detection method; returns updated `cd` |
-| `get_results(cd, method = NULL)` | Extract results list (or a specific method's data frame) |
+| `get_results(cd, method = "all", type = "formatted")` | Extract results list (or a specific method's data frame); `type` = `"formatted"`, `"original"`, `"both"` or `"settings"` |
 | `get_dataset(cd)` | Return `@dataset` matrix |
 | `get_metadata(cd)` | Return `@metadata` data frame |
 | `get_experiment_info(cd)` | Return `@experiment_info` list |

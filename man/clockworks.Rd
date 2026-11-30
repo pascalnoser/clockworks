@@ -36,15 +36,22 @@ counts.}
 analysis (default \code{FALSE}). LimoRhyde adds a linear time term to its model
 instead (\code{group:time} with groups). For all other methods, a line
 \code{y ~ time} is fitted to every feature (separately per group, on all
-samples) and subtracted, keeping the feature mean; the methods are then run
-on these data, so the degree of freedom of the line is not accounted for.
-The data in the returned object are not changed. Only implemented for
-normalised data (\code{data_type = "norm"}). With repeated measures, the trend
-is removed before the subject batch effects.}
+samples) and subtracted, keeping the feature mean. The methods are then run
+on these data, meaning the degree of freedom of the line is not accounted for,
+making methods less conservative. The data in the returned object are not
+changed. Only implemented for normalised data (\code{data_type = "norm"}). With
+repeated measures, the trend is removed before the subject batch effects.}
 }
 \value{
 A \code{CircadianData} object including the results of a rhythmicity
-analysis using the chosen \code{method}.
+analysis using the chosen \code{method}. Besides the original and formatted
+results, the results of each method contain the \code{settings} of the analysis
+(see \code{get_results(type = "settings")}): \code{method_args}, \code{batch_correction}
+(as passed, so it only had an effect with repeated measures; \code{NA} for
+methods that model subjects themselves), \code{detrend} and
+\code{detrend_type} (\code{"model"} if the trend was part of the model, as in
+LimoRhyde, \code{"data"} if the data were detrended before the analysis, \code{NA}
+without detrending).
 }
 \description{
 The main \code{clockworks()} function is used to detect rhythms in time series

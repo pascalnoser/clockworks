@@ -4,7 +4,11 @@
 \alias{get_results}
 \title{Extract Results From a CircadianData Object}
 \usage{
-get_results(cd, method = "all", type = c("formatted", "original", "both"))
+get_results(
+  cd,
+  method = "all",
+  type = c("formatted", "original", "both", "settings")
+)
 }
 \arguments{
 \item{cd}{A \code{CircadianData} object.}
@@ -16,7 +20,9 @@ methods, or the name of a specific method.}
 \describe{
 \item{\code{"formatted"}}{Return standardised result data frames (default).}
 \item{\code{"original"}}{Return the original method outputs.}
-\item{\code{"both"}}{Return both for each method.}
+\item{\code{"both"}}{Return both (and the settings) for each method.}
+\item{\code{"settings"}}{Return the settings of the analysis (see
+\code{\link[=clockworks]{clockworks()}}).}
 }}
 }
 \value{
@@ -24,7 +30,9 @@ If a specific method is selected, returns either:
 \itemize{
 \item a data frame (\code{type = "formatted"}),
 \item a method-specific object (\code{type = "original"}), or
-\item a list containing both (\code{type = "both"}).
+\item a list containing both (\code{type = "both"}), or
+\item a list with the settings (\code{type = "settings"}; \code{NULL} for results
+from clockworks versions before 0.2.72).
 }
 
 If \code{method = "all"}, returns a named list containing the requested type of
@@ -44,6 +52,9 @@ get_results(cd, method = "RAIN")
 
 # Get original results for all methods
 get_results(cd, type = "original")
+
+# Check whether the data were detrended for RAIN
+get_results(cd, method = "RAIN", type = "settings")$detrend
 }
 
 }
