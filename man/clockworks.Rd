@@ -34,11 +34,17 @@ counts.}
 
 \item{detrend}{Logical. If \code{TRUE}, linear trends are removed before the
 analysis (default \code{FALSE}). LimoRhyde adds a linear time term to its model
-instead (\code{group:time} with groups). For all other methods, a line
-\code{y ~ time} is fitted to every feature (separately per group, on all
-samples) and subtracted, keeping the feature mean. The methods are then run
-on these data, meaning the degree of freedom of the line is not accounted for,
-making methods less conservative. The data in the returned object are not
+instead (\code{group:time} with groups). For all other methods, the line is
+fitted to every feature together with a cosine at the period of \code{cd} (the
+mean if it is a range), \code{y ~ time + cos + sin} (separately per group, on
+all samples), and only the time term is subtracted, keeping the feature
+mean. Fitting the rhythm with the line keeps the line from absorbing part of
+the rhythm, which a line fitted on its own does over about one cycle.
+Without a period, or with fewer than four distinct time points, the line is
+fitted on its own (with a warning). The methods are then run on these data,
+meaning the degree of freedom of the line is not accounted for, making
+methods less conservative. ARSER detrends internally with a line fitted on
+its own, so its results are the same with and without \code{detrend}. The data in the returned object are not
 changed. Only implemented for normalised data (\code{data_type = "norm"}). With
 repeated measures, the trend is removed before the subject batch effects.}
 }
@@ -50,8 +56,11 @@ results, the results of each method contain the \code{settings} of the analysis
 (as passed, so it only had an effect with repeated measures; \code{NA} for
 methods that model subjects themselves), \code{detrend} and
 \code{detrend_type} (\code{"model"} if the trend was part of the model, as in
-LimoRhyde, \code{"data"} if the data were detrended before the analysis, \code{NA}
-without detrending).
+LimoRhyde; \code{"data_joint"} if the data were detrended before the analysis
+with the line fitted together with the rhythm, \code{"data_line"} with the line
+fitted on its own, \code{"data_mixed"} if both were used for different features
+or groups; \code{NA} without detrending). Before version 0.2.73, \code{"data"} meant
+a line fitted on its own.
 }
 \description{
 The main \code{clockworks()} function is used to detect rhythms in time series

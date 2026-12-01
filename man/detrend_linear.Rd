@@ -4,22 +4,36 @@
 \alias{detrend_linear}
 \title{Remove a Linear Trend from Every Feature}
 \usage{
-detrend_linear(x, time)
+detrend_linear(x, time, period = NULL)
 }
 \arguments{
 \item{x}{Numeric matrix, features x samples.}
 
 \item{time}{Numeric vector with the time of every sample (same order as the
 columns of \code{x}).}
+
+\item{period}{A single positive number, or \code{NULL} to fit the line on its
+own.}
 }
 \value{
-The detrended matrix (same dimensions and names as \code{x}).
+The detrended matrix (same dimensions and names as \code{x}), with the
+attribute \code{"detrend_fit"}: \code{"joint"} if every detrended row was fitted
+together with the cosine, \code{"line"} if every detrended row was fitted with
+the line alone, \code{"mixed"} otherwise (or \code{NA} if no row was detrended).
 }
 \description{
-Fits \code{y ~ time} to each row (all samples, so replicates are included) and
-subtracts the fitted line, keeping the row mean. Rows with missing values are
-fitted on their non-missing values (NAs stay NA). Rows with fewer than two
-non-missing values, or with only one distinct time point, are returned
-unchanged.
+Fits \code{y ~ time + cos(2 * pi * time / period) + sin(2 * pi * time / period)}
+to each row (all samples, so replicates are included) and subtracts only the
+time term, keeping the row mean. Fitting the rhythm together with the line
+keeps the line from absorbing part of the rhythm: over about one cycle, a
+line fitted on its own removes up to ~60 \% of a cosine's amplitude,
+depending on the phase. Without a \code{period}, or if the design cannot separate
+the line from the cosine (e.g. fewer than four distinct time points), a line
+\code{y ~ time} is fitted on its own.
+}
+\details{
+Rows with missing values are fitted on their non-missing values (NAs stay
+NA). Rows with fewer than two non-missing values, or with only one distinct
+time point, are returned unchanged.
 }
 \keyword{internal}

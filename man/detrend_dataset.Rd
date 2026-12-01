@@ -10,10 +10,13 @@ detrend_dataset(cd)
 \item{cd}{A \code{CircadianData} object with \code{data_type = "norm"}.}
 }
 \value{
-The \code{CircadianData} object with the detrended data set.
+The \code{CircadianData} object with the detrended data set and the
+attribute \code{"detrend_fit"} (see \code{detrend_linear()}).
 }
 \description{
 Applies \code{detrend_linear()} to the data set, separately for each group (groups
-can have different trends).
+can have different trends). The rhythm is fitted together with the line at
+the period of \code{cd} (the mean if it is a range). Without a period, the line is
+fitted on its own.
 }
 \keyword{internal}

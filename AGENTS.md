@@ -144,7 +144,7 @@ Every `format_*` function produces a data frame with at least these columns:
 | `count_valid()` | `count_valid.R` | Count non-NA values and unique timepoints per feature |
 | `convert_to_cpm()` | `convert_to_cpm.R` | edgeR-based CPM/log-CPM normalisation |
 | `remove_batch_effects()` | `remove_batch_effects.R` | limma `removeBatchEffect()` for repeated measures (design: one mean per time point and group; per group if subjects are nested in groups) |
-| `detrend_dataset()`, `detrend_linear()` | `detrend.R` | `clockworks(detrend = TRUE)`: subtract a fitted line `y ~ time` per feature (and group), keeping the mean; norm data only. LimoRhyde instead adds `time` (`group:time` with groups) to its model in `prepare_limorhyde()`. The object returned by `clockworks()` keeps the original data. |
+| `detrend_dataset()`, `detrend_linear()` | `detrend.R` | `clockworks(detrend = TRUE)`: fit `y ~ time + cos + sin` (period of `cd`, mean of a range) per feature (and group) and subtract only the time term, keeping the mean (since 0.2.73; before, the line was fitted on its own, which removed up to ~60 % of a cosine's amplitude over one cycle). Falls back to the line alone without a period or with < 4 distinct time points (warning; `detrend_type = "data_line"`). Norm data only. LimoRhyde instead adds `time` (`group:time` with groups) to its model in `prepare_limorhyde()`. The object returned by `clockworks()` keeps the original data. |
 | `estimate_wave_params()` | `CircadianData.R` | Harmonic regression (cosine fit) across all features |
 | `compute_relative_amplitude()` | `compute_relative_amplitude.R` | Back-transform amplitude when data is log-transformed |
 
@@ -234,8 +234,9 @@ Benchmark results for these come from ClockWorksBenchmark (`paper_Norm_rep`); se
   removal is always skipped (with a warning) because it can create negative counts, so dryR treats
   repeated samples as independent and is probably anti-conservative there too.
 - **Detrending (added 30.11.2026, first version).** Only linear and only for norm data. Pre-detrending (all methods
-  except LimoRhyde) doesn't subtract the degree of freedom of the line and removes the part of a rhythm that overlaps
-  it (large over about one cycle). Possible extensions: count data, a time term in the dryR/diffCircadian models,
+  except LimoRhyde) doesn't subtract the degree of freedom of the line. Since 0.2.73 the line is fitted together with a
+  cosine, so it no longer absorbs a cosine rhythm (other shapes lose a little); ARSER still detrends internally with a
+  line alone, so `detrend` doesn't change its results. Possible extensions: count data, a time term in the dryR/diffCircadian models,
   RepeatedCircadian with a fixed time effect, and other trend shapes. Benchmark: ClockWorksBenchmark
   `paper_Norm_8x8_trend_detrend*`.
 - **RepeatedCircadian `method = "LR"` vs `"F"`.** The default ML likelihood-ratio test is anti-conservative

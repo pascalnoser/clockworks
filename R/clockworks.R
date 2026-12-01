@@ -22,11 +22,17 @@
 #'   counts.
 #' @param detrend Logical. If `TRUE`, linear trends are removed before the
 #'   analysis (default `FALSE`). LimoRhyde adds a linear time term to its model
-#'   instead (`group:time` with groups). For all other methods, a line
-#'   `y ~ time` is fitted to every feature (separately per group, on all
-#'   samples) and subtracted, keeping the feature mean. The methods are then run
-#'   on these data, meaning the degree of freedom of the line is not accounted for,
-#'   making methods less conservative. The data in the returned object are not
+#'   instead (`group:time` with groups). For all other methods, the line is
+#'   fitted to every feature together with a cosine at the period of `cd` (the
+#'   mean if it is a range), `y ~ time + cos + sin` (separately per group, on
+#'   all samples), and only the time term is subtracted, keeping the feature
+#'   mean. Fitting the rhythm with the line keeps the line from absorbing part of
+#'   the rhythm, which a line fitted on its own does over about one cycle.
+#'   Without a period, or with fewer than four distinct time points, the line is
+#'   fitted on its own (with a warning). The methods are then run on these data,
+#'   meaning the degree of freedom of the line is not accounted for, making
+#'   methods less conservative. ARSER detrends internally with a line fitted on
+#'   its own, so its results are the same with and without `detrend`. The data in the returned object are not
 #'   changed. Only implemented for normalised data (`data_type = "norm"`). With
 #'   repeated measures, the trend is removed before the subject batch effects.
 #'
@@ -39,8 +45,11 @@
 #'   (as passed, so it only had an effect with repeated measures; `NA` for
 #'   methods that model subjects themselves), `detrend` and
 #'   `detrend_type` (`"model"` if the trend was part of the model, as in
-#'   LimoRhyde, `"data"` if the data were detrended before the analysis, `NA`
-#'   without detrending).
+#'   LimoRhyde; `"data_joint"` if the data were detrended before the analysis
+#'   with the line fitted together with the rhythm, `"data_line"` with the line
+#'   fitted on its own, `"data_mixed"` if both were used for different features
+#'   or groups; `NA` without detrending). Before version 0.2.73, `"data"` meant
+#'   a line fitted on its own.
 #'
 #' @export
 #'
@@ -153,7 +162,13 @@ clockworks <- function(
       batch_correction
     },
     detrend = detrend,
-    detrend_type = if (!detrend) NA_character_ else if (model_trend) "model" else "data"
+    detrend_type = if (!detrend) {
+      NA_character_
+    } else if (model_trend) {
+      "model"
+    } else {
+      paste0("data_", attr(cd_run, "detrend_fit"))
+    }
   )
 
   # Add to CD object
