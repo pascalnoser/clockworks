@@ -2,6 +2,9 @@
 #'
 #' Removes subject-level batch effects from a CircadianData object using
 #' limma's removeBatchEffect function. Handles both single and multiple group designs.
+#' Groups that share subjects are corrected together; groups whose subjects
+#' appear nowhere else are corrected separately (see [subject_group_blocks()]),
+#' so differences between such blocks of groups are kept as observed.
 #'
 #' @param cd A `CircadianData` object with repeated measures
 #' @param verbose Logical, whether a message should be printed
@@ -39,16 +42,24 @@ remove_batch_effects <- function(cd, verbose = TRUE) {
     grp <- rep("tmp", nrow(mdata))
   }
 
-  # If every subject belongs to only one group (subjects nested in groups),
-  # remove subject effects within each group separately. Fitting all groups
-  # jointly would make one subject coefficient non-estimable (subjects and
-  # groups are confounded), and setting it to zero shifts the group means.
-  n_grp_per_subject <- tapply(grp, mdata$subject_ID, function(x) length(unique(x)))
-  if (all(n_grp_per_subject == 1)) {
-    idx_list <- split(seq_len(ncol(dat)), grp)
-  } else {
-    idx_list <- list(seq_len(ncol(dat)))
+  # Split the samples into blocks of groups that share subjects (connected
+  # components of the subject-group graph: two groups are in the same block if
+  # a subject appears in both). Within a block, group and time contrasts can be
+  # estimated next to the subject effects. Differences between blocks are
+  # confounded with subjects: fitting all blocks jointly would make subject
+  # coefficients non-estimable, and setting them to zero shifts the block
+  # means. Removing subject effects within each block keeps those differences
+  # as observed. If every subject belongs to one group, each group is a block;
+  # in fully crossed designs, all samples form one block.
+  blocks <- subject_group_blocks(subject = mdata$subject_ID, group = grp)
+  if (verbose == TRUE && length(blocks) > 1 && any(lengths(blocks) > 1)) {
+    message(
+      "Subjects nested in ", length(blocks), " blocks of groups: ",
+      paste0("{", vapply(blocks, paste, character(1), collapse = ", "), "}",
+             collapse = ", ")
+    )
   }
+  idx_list <- lapply(blocks, function(g) which(grp %in% g))
 
   out <- character(0)
   for (idx in idx_list) {
@@ -59,16 +70,17 @@ remove_batch_effects <- function(cd, verbose = TRUE) {
     if (nlevels(subject) < 2) {
       next
     }
+    design <- batch_effect_design(
+      time = mdata$time[idx],
+      group = grp[idx],
+      subject = subject,
+      period = mean(cd$period)
+    )
     out <- c(out, utils::capture.output(
       dat[, idx] <- limma::removeBatchEffect(
         x = dat[, idx, drop = FALSE],
         batch = subject,
-        design = batch_effect_design(
-          time = mdata$time[idx],
-          group = grp[idx],
-          subject = subject,
-          period = mean(cd$period)
-        )
+        design = design
       )
     ))
   }
@@ -146,5 +158,52 @@ batch_effect_design <- function(time, group, subject, period) {
     }
   }
 
+  # Safeguard: never pass a rank-deficient design to removeBatchEffect(), which
+  # would set non-estimable subject coefficients to zero and shift group means.
+  # Within one connected block of groups (see subject_group_blocks()) this
+  # cannot happen.
+  if (!is_estimable(design)) {
+    stop(
+      "Subject effects are confounded with groups and cannot be removed: ",
+      "some groups share no subjects with the others. ",
+      "Use batch_correction = FALSE or check the subject IDs.",
+      call. = FALSE
+    )
+  }
+
   return(design)
+}
+
+
+#' Blocks of groups connected by shared subjects
+#'
+#' Finds the connected components of the bipartite graph between subjects and
+#' groups: two groups are in the same block if at least one subject has samples
+#' in both (directly or through a chain of subjects). Subject effects and group
+#' differences can be estimated together within a block, but differences
+#' between blocks are confounded with subjects. For example, with groups
+#' `NGT_CTL`, `NGT_PAL`, `T2D_CTL`, `T2D_PAL` and subjects that each have one
+#' disease but both treatments, the blocks are `{NGT_CTL, NGT_PAL}` and
+#' `{T2D_CTL, T2D_PAL}`.
+#'
+#' @param subject Vector of subject IDs (one per sample)
+#' @param group Vector of groups (one per sample)
+#'
+#' @returns A list of character vectors, each holding the groups of one block
+#'   (in order of first appearance)
+subject_group_blocks <- function(subject, group) {
+  subject <- as.character(subject)
+  group <- as.character(group)
+  grp_levels <- unique(group)
+  block <- stats::setNames(seq_along(grp_levels), grp_levels)
+  ok <- !is.na(subject)
+  grps_of_subject <- split(group[ok], subject[ok])
+  for (g in grps_of_subject) {
+    b <- unique(block[unique(g)])
+    if (length(b) > 1) {
+      block[block %in% b] <- min(b)
+    }
+  }
+  blocks <- split(names(block), factor(block, levels = unique(block)))
+  unname(blocks)
 }

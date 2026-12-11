@@ -1,7 +1,7 @@
 Package: clockworks
 Type: Package
 Title: Rhythmicity Detection in Time Series Data
-Version: 0.2.74
+Version: 0.2.75
 Authors@R: c(
     person(
       "Pascal", "Noser",
@@ -61,4 +61,4 @@ Depends:
 Suggests:
     testthat (>= 3.0.0)
 Config/testthat/edition: 3
-Config/roxygen2/version: 8.1.1
+Config/roxygen2/version: 8.1.2

@@ -17,4 +17,7 @@ A \code{CircadianData} object with batch effects removed from the dataset
 \description{
 Removes subject-level batch effects from a CircadianData object using
 limma's removeBatchEffect function. Handles both single and multiple group designs.
+Groups that share subjects are corrected together; groups whose subjects
+appear nowhere else are corrected separately (see \code{\link[=subject_group_blocks]{subject_group_blocks()}}),
+so differences between such blocks of groups are kept as observed.
 }
