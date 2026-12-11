@@ -20,11 +20,7 @@ prepare_rain <- function(cd, grp) {
     period = mean(per),
     period.delta = max(per) - mean(per),
     measure.sequence = cd_filt$n_replicates[[grp]],
-    method = ifelse(
-      cd_filt$repeated_measures == TRUE,
-      "longitudinal",
-      "independent"
-    )
+    method = "independent"
   )
 
   return(inputs)

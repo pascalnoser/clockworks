@@ -26,7 +26,6 @@ test_that("batch_correction changes results for repeated measures", {
 })
 
 test_that("get_results() returns a data frame for one method and a list for several", {
-  # Without subjects RAIN runs in independent mode, which is fast
   cd <- make_cd(subject = FALSE)
   cd <- run_quiet(cd, "JTK_CYCLE")
 

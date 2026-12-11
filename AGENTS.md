@@ -223,10 +223,6 @@ rain_res <- get_results(cd, method = "RAIN")  # data frame for one method
 Benchmark results for these come from ClockWorksBenchmark (`paper_Norm_rep`); see the
 "clockworks, repeated measures" item in its AGENTS.md.
 
-- **RAIN `method = "longitudinal"` vs `"independent"`.** `prepare_rain()` uses `"longitudinal"` whenever
-  there are repeated measures (also with 1 subject). Neither mode uses subject IDs; small simulations
-  suggest `"independent"` has more power and better calibration on 24 h designs. Choose the default
-  after the benchmark comparison.
 - **Subject batch removal on or off by default.** `clockworks(batch_correction = TRUE)` is the current
   default. After removal, methods test as if samples were independent and do not lose the
   n_subjects - 1 degrees of freedom used for the subject means, so parametric methods (diffCircadian,
@@ -236,9 +232,14 @@ Benchmark results for these come from ClockWorksBenchmark (`paper_Norm_rep`); se
 - **Detrending (added 30.11.2026, first version).** Only linear and only for norm data. Pre-detrending (all methods
   except LimoRhyde) doesn't subtract the degree of freedom of the line. Since 0.2.73 the line is fitted together with a
   cosine, so it no longer absorbs a cosine rhythm (other shapes lose a little); ARSER still detrends internally with a
-  line alone, so `detrend` doesn't change its results. Possible extensions: count data, a time term in the dryR/diffCircadian models,
+  line alone, so `detrend` doesn't change its results. **TODO: detrending for count data** (currently an error;
+  pre-detrending doesn't work on counts, so add a time term to the count models instead, e.g. in the dryR/LimoRhyde
+  (voom) designs, and decide what to do for methods without one). Other possible extensions: a time term in the dryR/diffCircadian models,
   RepeatedCircadian with a fixed time effect, and other trend shapes. Benchmark: ClockWorksBenchmark
   `paper_Norm_8x8_trend_detrend*`.
-- **RepeatedCircadian `method = "LR"` vs `"F"`.** The default ML likelihood-ratio test is anti-conservative
-  with few subjects/time points; `"F"` (Kenward-Roger) is calibrated and about 2x slower. If the
-  benchmark confirms this, make `"F"` the default in `prepare_repeatedcircadian()`.
+- **TODO: simpler parallelisation for RepeatedCircadian (noted 07.12.2026).** `execute_repeatedcircadian()`
+  (and `execute_diffcircadian()`) loop over features with `future.apply`, so they only run in parallel if the user
+  sets a `future::plan()`, and inside parallel workers (e.g. the ClockWorksBenchmark pipeline) they run sequentially.
+  Make it as direct as RAIN's cores argument (pRAIN's `num.cores` in `method_args`), e.g. a cores argument
+  for the method. RepeatedCircadian is the slowest method in the repeated-measures benchmark
+  (`paper_Norm_rep_ext`: `F` up to ~1.6 h, `LR` ~0.7 h per scenario at 144 samples, 12000 features).

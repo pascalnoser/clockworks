@@ -6,7 +6,7 @@
 <!-- badges: start -->
 
 [![](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
-[![](https://img.shields.io/badge/devel%20version-0.2.64-blue.svg)](https://github.com/pascalnoser/clockworks)
+[![](https://img.shields.io/badge/devel%20version-0.2.73-blue.svg)](https://github.com/pascalnoser/clockworks)
 [![](https://img.shields.io/github/languages/code-size/pascalnoser/clockworks.svg)](https://github.com/pascalnoser/clockworks)
 <!-- badges: end -->
 
@@ -63,6 +63,8 @@ Below is an example workflow using the synthetic data mentioned above:
 
 ``` r
 library(clockworks)
+#> Warning: replacing previous import 'lme4::lmer' by 'lmerTest::lmer' when
+#> loading 'RepeatedCircadian'
 
 # Load example data and meta data
 data("cw_data")
@@ -98,8 +100,6 @@ cd <- CircadianData(
   colname_time = "Time",
   colname_group = "Group"
 )
-#> 
-#> The following columns in `metadata` will be ignored: Subject_ID
 ```
 
 This `CircadianData` object is a way to store all the relevant
@@ -116,13 +116,13 @@ print(cd)
 #>  Sample names: CT00_S1 CT00_S2 CT00_S3 ... CT46_S3 CT46_S4 
 #> 
 #> Metadata preview:
-#>         time group
-#> CT00_S1    0     A
-#> CT00_S2    0     A
-#> CT00_S3    0     B
-#> CT00_S4    0     B
-#> CT02_S1    2     A
-#> CT02_S2    2     A
+#>         time group Subject_ID
+#> CT00_S1    0     A         S1
+#> CT00_S2    0     A         S2
+#> CT00_S3    0     B         S3
+#> CT00_S4    0     B         S4
+#> CT02_S1    2     A         S1
+#> CT02_S2    2     A         S2
 #> 
 #> Dataset preview:
 #>  [showing 6 features x 6 samples]
@@ -215,20 +215,6 @@ head(res$RAIN)
 #> 4 Gene_04     A              24              2 8.390387e-02 2.097597e-01   RAIN
 #> 5 Gene_05     A              24              8 8.537546e-01 8.537546e-01   RAIN
 #> 6 Gene_06     A              24              6 2.138942e-02 7.129806e-02   RAIN
-#>   hr_period hr_phase_estimate hr_peak_time_estimate hr_mesor_estimate
-#> 1        24        11.4090051            11.4090051          4.301432
-#> 2        24         6.4617936             6.4617936          4.576863
-#> 3        24        13.9199917            13.9199917          5.886923
-#> 4        24         0.4821957             0.4821957          6.297386
-#> 5        24        13.3053857            13.3053857          6.056194
-#> 6        24         6.3201412             6.3201412          6.025998
-#>   hr_amplitude_estimate hr_relative_amplitude_estimate
-#> 1             0.7053057                     0.16396996
-#> 2             1.4168445                     0.30956671
-#> 3             0.4085035                     0.06939169
-#> 4             0.4843375                     0.07691087
-#> 5             0.1668934                     0.02755747
-#> 6             0.3418065                     0.05672197
 head(res$JTK_CYCLE)
 #>   feature group period_estimate phase_estimate amplitude_estimate         pval
 #> 1 Gene_01     A              24             12          0.6508123 1.096605e-30
@@ -237,27 +223,11 @@ head(res$JTK_CYCLE)
 #> 4 Gene_04     A              24              1          0.3366538 3.292045e-01
 #> 5 Gene_05     A              24             12          0.2693553 1.000000e+00
 #> 6 Gene_06     A              24              7          0.2975580 5.159350e-01
-#>       pval_adj    method hr_period hr_phase_estimate hr_peak_time_estimate
-#> 1 1.096605e-29 JTK_CYCLE        24        11.4090051            11.4090051
-#> 2 2.546176e-26 JTK_CYCLE        24         6.4617936             6.4617936
-#> 3 1.000000e+00 JTK_CYCLE        24        13.9199917            13.9199917
-#> 4 1.000000e+00 JTK_CYCLE        24         0.4821957             0.4821957
-#> 5 1.000000e+00 JTK_CYCLE        24        13.3053857            13.3053857
-#> 6 1.000000e+00 JTK_CYCLE        24         6.3201412             6.3201412
-#>   hr_mesor_estimate hr_amplitude_estimate hr_relative_amplitude_estimate
-#> 1          4.301432             0.7053057                     0.16396996
-#> 2          4.576863             1.4168445                     0.30956671
-#> 3          5.886923             0.4085035                     0.06939169
-#> 4          6.297386             0.4843375                     0.07691087
-#> 5          6.056194             0.1668934                     0.02755747
-#> 6          6.025998             0.3418065                     0.05672197
+#>       pval_adj    method
+#> 1 1.096605e-29 JTK_CYCLE
+#> 2 2.546176e-26 JTK_CYCLE
+#> 3 1.000000e+00 JTK_CYCLE
+#> 4 1.000000e+00 JTK_CYCLE
+#> 5 1.000000e+00 JTK_CYCLE
+#> 6 1.000000e+00 JTK_CYCLE
 ```
-
-The results of the harmonic regression are also included in this
-formatted output, allowing for a quick comparison of the estimated
-parameters to those of a simple cosine wave fit. The harmonic regression
-used is equivalent to the model
-$y = M + A \cos(\frac{2 \pi}{T}(t - \varphi))$ with $M$ the mesor, $A$
-the amplitude, $t$ the time (e.g. in hours), and $T$ and $\phi$ the
-period and phase in the same units as $t$. The value of $\varphi$
-corresponds to the time point of the first peak of the fitted wave.

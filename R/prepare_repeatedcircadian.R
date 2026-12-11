@@ -17,7 +17,8 @@ prepare_repeatedcircadian <- function(cd, grp) {
     dat = get_dataset(cd_filt),
     tt = get_metadata(cd_filt)[["time"]],
     id = get_metadata(cd_filt)[["subject_ID"]],
-    period = cd_filt$period
+    period = cd_filt$period,
+    method = "F" # Changed from default LR because of lower false positive rate (see benchmark)
   )
 
   return(inputs)

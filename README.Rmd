@@ -117,6 +117,3 @@ res <- get_results(cd)
 head(res$RAIN)
 head(res$JTK_CYCLE)
 ```
-
-
-The results of the harmonic regression are also included in this formatted output, allowing for a quick comparison of the estimated parameters to those of a simple cosine wave fit. The harmonic regression used is equivalent to the model $y = M + A \cos(\frac{2 \pi}{T}(t - \varphi))$ with $M$ the mesor, $A$ the amplitude, $t$ the time (e.g. in hours), and $T$ and $\phi$ the period and phase in the same units as $t$. The value of $\varphi$ corresponds to the time point of the first peak of the fitted wave.

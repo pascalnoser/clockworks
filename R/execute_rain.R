@@ -12,15 +12,6 @@ execute_rain <- function(inputs, grp, method_args = list()) {
   # Combine and overwrite inputs with method_args
   inputs <- utils::modifyList(inputs, method_args)
 
-  # Inform user that we are overwriting RAIN's default behaviour
-  if (inputs$method == "longitudinal" && !"method" %in% names(method_args)) {
-    message(
-      "Running RAIN with 'method = \"longitudinal\"' because the data contain ",
-      "repeated measures. If you want to change this, set 'method_args = ",
-      "list(method = \"independent\")'"
-    )
-  }
-
   # RAIN tests periods in whole numbers of sampling intervals, rounding the
   # lower end of the range down and the upper end up (see `prain::rain()`)
   per_lo <- inputs$period - inputs$period.delta
@@ -29,14 +20,17 @@ execute_rain <- function(inputs, grp, method_args = list()) {
     seq(
       floor(per_lo / inputs$deltat),
       ceiling(per_hi / inputs$deltat)
-    ) * inputs$deltat
+    ) *
+      inputs$deltat
   }
   warn_tested_periods(
     "RAIN",
     requested = c(per_lo, per_hi),
     tested = tested,
     rule = paste0(
-      "whole multiples of the sampling interval (here ", inputs$deltat, ")"
+      "whole multiples of the sampling interval (here ",
+      inputs$deltat,
+      ")"
     )
   )
 
